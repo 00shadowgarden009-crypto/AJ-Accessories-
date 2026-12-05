@@ -1,9 +1,15 @@
--- Run this in the Supabase SQL Editor.
--- Supabase Storage already has RLS enabled on storage.objects; do not ALTER that managed table.
+-- Manual wallet-transfer checkout additions for AJ Accessories.
+-- Run in Supabase SQL Editor. Additive and safe to re-run.
+-- JazzCash/Easypaisa are customer transfer apps; the store receives funds at
+-- its existing NayaPay destination and verifies each payment manually.
 
 alter table public.orders
-  add column if not exists payment_proof_path text;
+  add column if not exists payment_channel text;
 
+comment on column public.orders.payment_channel is
+  'Wallet app the customer says they used to transfer funds: NayaPay, JazzCash, or Easypaisa. This is not payment verification.';
+
+-- Keep proof uploads private and limited to the authenticated user's own folder.
 insert into storage.buckets (id, name, public)
 values ('payment-proofs', 'payment-proofs', false)
 on conflict (id) do update set public = false;
